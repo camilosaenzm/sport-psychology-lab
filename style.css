@@ -1,4 +1,4 @@
-:root{--navy:#0F1B2D;--orange:#FF6B35;--teal:#1FA2A6;--ink:#1E2A3A;--muted:#5B6B7F;--pale:#F3F5F9;--line:#C9D1DC;--gold:#FFC145;--good:#0B8A3E;--bad:#C0392B}
+:root{--navy:#111;--orange:#111;--teal:#4A4A4A;--ink:#111;--muted:#666;--pale:#F4F4F4;--line:#D4D4D4;--gold:#E6E6E6;--good:#111;--bad:#A40000}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:Calibri,Carlito,"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:#fff;-webkit-text-size-adjust:100%}
@@ -14,12 +14,12 @@ h3{margin:0 0 4px;font-size:18px}
 nav{display:flex;gap:8px;margin:14px 0 18px;flex-wrap:wrap}
 nav button{font-weight:700;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer}
 nav button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-nav button .done{color:var(--good);margin-left:4px}
-nav button[aria-selected=true] .done{color:var(--gold)}
+nav button .done{color:#777;margin-left:4px;font-weight:400}
+nav button[aria-selected=true] .done{color:#ccc}
 .card{background:var(--pale);border-radius:14px;padding:18px;margin-bottom:14px}
 .card.dark{background:var(--navy);color:#fff}
 .btn{font-weight:700;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;background:var(--orange);color:#fff;min-height:44px}
-.btn.alt{background:var(--navy)}
+.btn.alt{background:#6B6B6B}
 .btn.teal{background:var(--teal)}
 .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -34,20 +34,20 @@ nav button[aria-selected=true] .done{color:var(--gold)}
 .num b{font-size:min(24vw,120px);line-height:1}
 .num span{font-size:22px;font-weight:700;margin-top:6px}
 .step{border-left:6px solid var(--line);padding-left:14px;margin:0 0 18px}
-.step.active{border-left-color:var(--orange)}
-.step.done{border-left-color:var(--good)}
+.step.active{border-left-color:#111}
+.step.done{border-left-color:#BDBDBD}
 .step.locked{opacity:.45}
 .step .tag{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .react{width:100%;height:220px;border-radius:14px;border:0;font-size:26px;font-weight:700;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .react.wait{background:var(--navy)}
-.react.go{background:var(--good)}
+.react.go{background:#fff;color:#111;box-shadow:inset 0 0 0 6px #111}
 .react.early{background:var(--bad)}
-.react.idle{background:var(--teal)}
+.react.idle{background:#6B6B6B}
 .big{font-size:min(16vw,84px);font-weight:700;line-height:1}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chips button{min-width:66px;min-height:44px;border:2px solid var(--line);background:#fff;border-radius:10px;font-weight:700;font-size:18px;cursor:pointer}
-.chips button.ok{background:var(--good);border-color:var(--good);color:#fff}
-.chips button.next{border-color:var(--orange);outline:3px solid var(--gold)}
+.chips button.ok{background:#111;border-color:#111;color:#fff}
+.chips button.next{border:3px solid #111}
 .scale{display:flex;flex-wrap:wrap;gap:6px}
 .scale button{width:46px;height:46px;border:2px solid var(--line);background:#fff;border-radius:10px;font-weight:700;cursor:pointer}
 .scale button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -56,7 +56,7 @@ nav button[aria-selected=true] .done{color:var(--gold)}
 .status{font-weight:700}
 .status.ok{color:var(--good)}
 .status.err{color:var(--bad)}
-.mem{background:var(--gold);color:var(--navy);border-radius:10px;padding:8px 12px;font-weight:700}
+.mem{border:2px solid #111;background:#F4F4F4;color:var(--navy);border-radius:10px;padding:8px 12px;font-weight:700}
 table{border-collapse:collapse;width:100%;font-size:16px}
 th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
@@ -71,6 +71,6 @@ th:first-child,td:first-child{text-align:left}
 .tile{background:var(--pale);border-radius:14px;padding:14px 18px;min-width:180px}
 .tile b{display:block;font-size:34px}
 .tile span{color:var(--muted);font-size:14px}
-.banner{background:var(--gold);color:var(--navy);font-weight:700;padding:10px 14px;border-radius:10px;margin-bottom:12px}
+.banner{border:2px solid #111;background:#F4F4F4;color:var(--navy);font-weight:700;padding:10px 14px;border-radius:10px;margin-bottom:12px}
 #tip{position:fixed;pointer-events:none;background:var(--navy);color:#fff;border-radius:8px;padding:8px 12px;font-size:14px;display:none;z-index:9;max-width:260px}
 @media (max-width:560px){h1{font-size:22px}.card{padding:14px}nav button{padding:7px 12px;font-size:15px}}

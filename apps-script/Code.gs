@@ -2,7 +2,7 @@
 // Paste this into Extensions > Apps Script in the "Sport Psychology Lab results" sheet,
 // then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
 
-var HEADERS = ['timestamp', 'session', 'name', 'round', 'pulse15', 'arousal', 'reaction_ms', 'counting', 'recall_digits', 'start_number'];
+var HEADERS = ['timestamp', 'session', 'name', 'round', 'pulse15', 'arousal', 'reaction_ms', 'counting', 'recall_digits', 'start_number', 'pulse_pre15', 'feedback_group'];
 
 function sheet_() {
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
@@ -34,7 +34,8 @@ function doPost(e) {
     if (!session || !name || [1, 2, 3].indexOf(round) < 0) return out_({ ok: false, error: 'missing fields' });
     var row = [new Date(), session, name, round,
       num_(d.pulse15, 5, 60), num_(d.arousal, 0, 10), num_(d.reaction_ms, 80, 3000),
-      num_(d.counting, 0, 60), num_(d.recall_digits, 0, 6), num_(d.start_number, 0, 9999)];
+      num_(d.counting, 0, 60), num_(d.recall_digits, 0, 6), num_(d.start_number, 0, 9999),
+      num_(d.pulse_pre15, 5, 60), ['feedback', 'none'].indexOf(d.feedback_group) >= 0 ? d.feedback_group : ''];
     var sh = sheet_(), last = sh.getLastRow();
     if (last > 1) {
       var keys = sh.getRange(2, 2, last - 1, 3).getValues();
@@ -64,7 +65,7 @@ function doGet(e) {
       if (session && String(r[1]) !== session) return;
       var key = String(r[2]).toLowerCase();
       if (!(key in ids)) ids[key] = ++n;
-      rows.push({ id: ids[key], round: r[3], pulse15: r[4], arousal: r[5], reaction_ms: r[6], counting: r[7], recall_digits: r[8] });
+      rows.push({ id: ids[key], round: r[3], pulse15: r[4], arousal: r[5], reaction_ms: r[6], counting: r[7], recall_digits: r[8], pulse_pre15: r[10], feedback_group: r[11] });
     });
   }
   return out_({ ok: true, session: session, rows: rows });

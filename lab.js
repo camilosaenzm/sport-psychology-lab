@@ -198,7 +198,7 @@
     if (done) { box.appendChild(h('p', { text: 'Average: ' + d.reaction_ms + ' ms (' + (d.trials || []).join(', ') + ')' })); return; }
     var trials = [], state = 'idle', t0 = 0, timer = null;
     var pad = h('button', { class: 'react idle', type: 'button' });
-    var info = h('p', { class: 'hint', text: 'Tap the box to begin. When it turns white, tap as fast as you can.' });
+    var info = h('p', { class: 'hint', text: 'Tap the box to begin. Red means wait. When it turns green, tap as fast as you can.' });
     function show(cls, txt) { pad.className = 'react ' + cls; pad.textContent = txt; }
     show('idle', 'Tap to start trial 1');
     function arm() { state = 'wait'; show('wait', 'Wait for green...'); timer = setTimeout(function () { state = 'go'; t0 = performance.now(); show('go', 'TAP!'); }, 1200 + Math.random() * 2600); }

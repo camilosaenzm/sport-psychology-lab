@@ -485,7 +485,7 @@
       var card = h('div', { class: 'card' }, [h('h2', { text: bd.title }), h('p', { class: 'hint', text: mine.length + ' saved' })]);
       bd.lists.forEach(function (ls) {
         var f = ls[0], low = ls[2];
-        var list = mine.filter(function (r) { return isNum(r[f]) && +r[f] > 0; }).sort(function (a, b) { return low ? a[f] - b[f] : b[f] - a[f]; }).slice(0, 10);
+        var list = mine.filter(function (r) { return isNum(r[f]) && +r[f] > 0; }).sort(function (a, b) { return low ? a[f] - b[f] : b[f] - a[f]; }).slice(0, 5);
         card.appendChild(h('h3', { text: ls[1], style: 'margin-top:14px' }));
         if (!list.length) { card.appendChild(h('p', { class: 'hint', text: 'Waiting for the first results.' })); return; }
         var t = h('table', { class: 'board' });

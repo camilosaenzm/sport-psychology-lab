@@ -14,6 +14,12 @@ function out_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
+// Sheets can turn "2026-12-07" into a date: compare sessions as yyyy-MM-dd text.
+function sess_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+  return String(v);
+}
+
 function num_(v, lo, hi) {
   if (v === null || v === undefined || v === '') return '';
   var n = Number(v);
@@ -32,7 +38,7 @@ function doPost(e) {
     var d = JSON.parse(e.postData.contents);
     var session = clean_(d.session, 30), name = clean_(d.name, 40), round = Number(d.round);
     if (!session || !name || [1, 2, 3].indexOf(round) < 0) return out_({ ok: false, error: 'missing fields' });
-    var row = [new Date(), session, name, round,
+    var row = [new Date(), "'" + session, name, round,
       num_(d.pulse15, 5, 60), num_(d.arousal, 0, 10), num_(d.reaction_ms, 80, 3000),
       num_(d.counting, 0, 60), num_(d.recall_digits, 0, 6), num_(d.start_number, 0, 9999),
       num_(d.pulse_pre15, 5, 60), ['feedback', 'none'].indexOf(d.feedback_group) >= 0 ? d.feedback_group : ''];
@@ -40,7 +46,7 @@ function doPost(e) {
     if (last > 1) {
       var keys = sh.getRange(2, 2, last - 1, 3).getValues();
       for (var i = 0; i < keys.length; i++) {
-        if (String(keys[i][0]) === session && String(keys[i][1]).toLowerCase() === name.toLowerCase() && Number(keys[i][2]) === round) {
+        if (sess_(keys[i][0]) === session && String(keys[i][1]).toLowerCase() === name.toLowerCase() && Number(keys[i][2]) === round) {
           sh.getRange(i + 2, 1, 1, row.length).setValues([row]);
           return out_({ ok: true, updated: true });
         }
@@ -65,7 +71,7 @@ function doGet(e) {
   if (last > 1) {
     var vals = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
     vals.forEach(function (r) {
-      if (session && String(r[1]) !== session) return;
+      if (session && sess_(r[1]) !== session) return;
       if (board) {
         if (Number(r[3]) === 2 || Number(r[3]) === 3) rows.push({ name: String(r[2]), round: r[3], reaction_ms: r[6], counting: r[7], ts: r[0] instanceof Date ? r[0].toISOString() : '' });
         return;

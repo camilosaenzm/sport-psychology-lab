@@ -74,3 +74,4 @@ th:first-child,td:first-child{text-align:left}
 .banner{border:2px solid #111;background:#F4F4F4;color:var(--navy);font-weight:700;padding:10px 14px;border-radius:10px;margin-bottom:12px}
 #tip{position:fixed;pointer-events:none;background:var(--navy);color:#fff;border-radius:8px;padding:8px 12px;font-size:14px;display:none;z-index:9;max-width:260px}
 @media (max-width:560px){h1{font-size:22px}.card{padding:14px}nav button{padding:7px 12px;font-size:15px}}
+table.board{font-size:22px}table.board td{padding:10px 8px}table.board tr.fresh td{background:#E8E8E8}.newtag{color:#666;font-size:14px;text-transform:uppercase;letter-spacing:.05em;width:50px}

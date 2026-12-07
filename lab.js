@@ -6,8 +6,8 @@
   var COUNT_SECONDS = 30;
   var ROUNDS = {
     1: { name: 'Calm', color: '#111111', intro: 'Alone, no stakes. Nobody watches your screen. Breathe slowly before you start.' },
-    2: { name: 'Watched', color: '#111111', intro: 'Your partner watches. When you count, hand the screen to your partner: they see the right answers and check each one.' },
-    3: { name: 'Memory load', color: '#111111', intro: 'You get a 6-digit number to keep in mind for the whole round. Your partner checks your counting, as in Round 2.' }
+    2: { name: 'Watched', color: '#111111', intro: 'Your partner watches. When you count, hand the screen to your partner: they see the right answers and check each one. Your first name and counting score appear on the class screen.' },
+    3: { name: 'Memory load', color: '#111111', intro: 'You get a 6-digit number to keep in mind for the whole round. Your partner checks your counting, as in Round 2. Your first name and scores appear on the class screen.' }
   };
 
   /* ---------- helpers ---------- */
@@ -58,7 +58,7 @@
     app.appendChild(h('div', { class: 'wrap' }, [h('div', { class: 'start card' }, [
       h('h1', { text: 'Sport Psychology Lab' }),
       h('p', { class: 'sub', text: 'Arousal and performance: the pressure ladder' }),
-      h('p', { text: 'Type your name to get your own lab. Use the same name in every round.' }),
+      h('p', { text: 'Type your first name to get your own lab. Use the same name in every round. In Rounds 2 and 3 your name and score appear on the class screen, so you can use a nickname if you prefer.' }),
       input,
       h('button', { class: 'btn', text: 'Start my lab', onclick: go }),
       session !== today() ? h('p', { class: 'hint', text: 'Session: ' + session }) : null
@@ -437,21 +437,72 @@
 
   function resultsView() {
     stopAll(); app.innerHTML = '';
+    var tab = store('spl_results_tab') || 'board';
     var sessIn = h('input', { class: 'field', style: 'width:170px', value: session, 'aria-label': 'Session' });
     var upd = h('span', { class: 'hint' });
     var content = h('div');
+    var nav = h('nav', { role: 'tablist', 'aria-label': 'Results views' });
+    var sub = h('p', { class: 'sub' });
     app.appendChild(h('div', { class: 'wrap' }, [
-      h('header', { class: 'top' }, [h('div', null, [h('h1', { text: 'Sport Psychology Lab: class results' }), h('p', { class: 'sub', text: 'Updates every 10 seconds. Names are not shown.' })]),
-        h('div', { class: 'row' }, [h('span', { class: 'hint', text: 'Session' }), sessIn, h('button', { class: 'btn ghost', text: 'Load', onclick: function () { session = sessIn.value.trim() || today(); load(); } })])]),
-      upd, content]));
+      h('header', { class: 'top' }, [h('div', null, [h('h1', { text: 'Sport Psychology Lab: results' }), sub]),
+        h('div', { class: 'row' }, [h('span', { class: 'hint', text: 'Session' }), sessIn, h('button', { class: 'btn ghost', text: 'Load', onclick: function () { session = sessIn.value.trim() || today(); start(); } })])]),
+      nav, upd, content]));
     if (!API) { content.appendChild(h('div', { class: 'banner', text: 'Saving is not set up yet: add the Apps Script URL to config.js.' })); return; }
+    var iv = null;
+    function paintNav() {
+      nav.innerHTML = '';
+      [['board', 'Live leaderboard'], ['class', 'Class results']].forEach(function (t) {
+        nav.appendChild(h('button', { role: 'tab', 'aria-selected': String(t[0] === tab), text: t[1], onclick: function () { tab = t[0]; store('spl_results_tab', tab); start(); } }));
+      });
+      sub.textContent = tab === 'board' ? 'Rounds 2 and 3. Updates every 5 seconds.' : 'All rounds. Updates every 10 seconds. Names are not shown.';
+    }
     function load() {
-      fetch(API + '?session=' + encodeURIComponent(session)).then(function (r) { return r.json(); }).then(function (j) {
-        render(content, j.rows || []); upd.textContent = 'Last updated ' + new Date().toLocaleTimeString();
+      var url = API + '?session=' + encodeURIComponent(session) + (tab === 'board' ? '&board=1' : '');
+      fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+        if (tab === 'board') renderBoard(content, j.rows || []); else render(content, j.rows || []);
+        upd.textContent = 'Last updated ' + new Date().toLocaleTimeString();
       }).catch(function () { upd.textContent = 'Could not load results. Retrying...'; });
     }
-    load();
-    var iv = setInterval(load, 10000); active.push(function () { clearInterval(iv); });
+    function start() {
+      if (iv) clearInterval(iv);
+      paintNav(); content.innerHTML = ''; upd.textContent = 'Loading...';
+      load(); iv = setInterval(load, tab === 'board' ? 5000 : 10000);
+    }
+    active.push(function () { if (iv) clearInterval(iv); });
+    start();
+  }
+
+  function renderBoard(el, rows) {
+    el.innerHTML = '';
+    var now = Date.now();
+    var BOARDS = [
+      { round: 2, title: 'Round 2: Watched', lists: [['counting', 'Counting: most correct steps', false, ' steps']] },
+      { round: 3, title: 'Round 3: Memory load', lists: [['reaction_ms', 'Reaction test: fastest', true, ' ms'], ['counting', 'Counting: most correct steps', false, ' steps']] }
+    ];
+    var grid = h('div', { class: 'grid' });
+    BOARDS.forEach(function (bd) {
+      var mine = rows.filter(function (r) { return +r.round === bd.round; });
+      var card = h('div', { class: 'card' }, [h('h2', { text: bd.title }), h('p', { class: 'hint', text: mine.length + ' saved' })]);
+      bd.lists.forEach(function (ls) {
+        var f = ls[0], low = ls[2];
+        var list = mine.filter(function (r) { return isNum(r[f]) && +r[f] > 0; }).sort(function (a, b) { return low ? a[f] - b[f] : b[f] - a[f]; }).slice(0, 10);
+        card.appendChild(h('h3', { text: ls[1], style: 'margin-top:14px' }));
+        if (!list.length) { card.appendChild(h('p', { class: 'hint', text: 'Waiting for the first results.' })); return; }
+        var t = h('table', { class: 'board' });
+        var tb = h('tbody');
+        list.forEach(function (r, i) {
+          var fresh = r.ts && now - new Date(r.ts).getTime() < 60000;
+          tb.appendChild(h('tr', fresh ? { class: 'fresh' } : null, [
+            h('td', { text: String(i + 1), style: 'width:40px;font-weight:700' }),
+            h('td', { text: String(r.name || ''), style: 'text-align:left' }),
+            h('td', { text: Math.round(+r[f]) + ls[3], style: 'text-align:right;font-weight:700' }),
+            h('td', { text: fresh ? 'new' : '', class: 'newtag' })]));
+        });
+        t.appendChild(tb); card.appendChild(t);
+      });
+      grid.appendChild(card);
+    });
+    el.appendChild(grid);
   }
 
   function render(el, rows) {

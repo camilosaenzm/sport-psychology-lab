@@ -55,14 +55,21 @@ function doPost(e) {
   }
 }
 
-// Returns the results of one session without names (each student gets an anonymous id).
+// Returns the results of one session.
+// With board=1: names and scores of Rounds 2 and 3, for the live leaderboard.
+// Otherwise: all rounds without names (each student gets an anonymous id).
 function doGet(e) {
-  var session = clean_(e && e.parameter && e.parameter.session, 30);
+  var p = (e && e.parameter) || {};
+  var session = clean_(p.session, 30), board = p.board === '1';
   var sh = sheet_(), last = sh.getLastRow(), rows = [], ids = {}, n = 0;
   if (last > 1) {
     var vals = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
     vals.forEach(function (r) {
       if (session && String(r[1]) !== session) return;
+      if (board) {
+        if (Number(r[3]) === 2 || Number(r[3]) === 3) rows.push({ name: String(r[2]), round: r[3], reaction_ms: r[6], counting: r[7], ts: r[0] instanceof Date ? r[0].toISOString() : '' });
+        return;
+      }
       var key = String(r[2]).toLowerCase();
       if (!(key in ids)) ids[key] = ++n;
       rows.push({ id: ids[key], round: r[3], pulse15: r[4], arousal: r[5], reaction_ms: r[6], counting: r[7], recall_digits: r[8], pulse_pre15: r[10], feedback_group: r[11] });
